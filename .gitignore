@@ -1,0 +1,8 @@
+models/
+data/*.txt
+dist/
+deploy/
+certificates/
+SHARE.md
+__pycache__/
+*.pyc

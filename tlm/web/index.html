@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeroLab · brain view</title>
+<style>
+:root{--bg:#0d0b1a;--panel:#151229;--line:#2a2450;--text:#e2e2f0;--sub:#9a98b8;--dim:#64628a;
+--cyan:#00e0ff;--blue:#4682ff;--purple:#965fff;--magenta:#ff3cbe;--green:#28f096;--yellow:#ffd732;--orange:#ff9628}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 ui-monospace,"Cascadia Code",Menlo,Consolas,monospace}
+header{display:flex;align-items:center;gap:18px;padding:14px 22px;border-bottom:1px solid var(--line);background:#120f24}
+.logo{font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--magenta));-webkit-background-clip:text;color:transparent;font-size:18px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--sub);font-size:12px}
+.chip b{color:var(--cyan);font-weight:500}
+nav{margin-left:auto;display:flex;gap:6px}
+nav button{background:none;border:1px solid var(--line);color:var(--sub);padding:5px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{border-color:var(--purple);color:var(--text);background:#1f1840}
+main{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px 22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h3{margin:0 0 10px;font-size:12px;letter-spacing:1.5px;color:var(--sub);text-transform:uppercase;font-weight:500}
+.panel h3::before{content:"◆ ";color:var(--magenta)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input,select{background:#0d0b1a;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit}
+input[type=text]{flex:1;min-width:220px}
+input[type=number]{width:70px}
+.go{background:linear-gradient(90deg,var(--purple),var(--magenta));border:0;color:white;padding:9px 18px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.go:disabled{opacity:.5}
+#out{min-height:260px;margin-top:14px;white-space:pre-wrap;word-break:break-word;font-size:17px;line-height:2}
+#out span{border-radius:4px;padding:2px 0;cursor:pointer;transition:background .25s}
+#out span.prompt{color:var(--sub)}
+#out span.sel{outline:2px solid var(--yellow);outline-offset:1px}
+.legend{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px;margin-top:8px}
+.ramp{width:140px;height:8px;border-radius:4px;background:linear-gradient(90deg,#1a1432,#7a1e82,#c83270,#fa6e3c,#ffbe3c,#fff5aa)}
+.cand{display:grid;grid-template-columns:110px 1fr 52px;gap:8px;align-items:center;margin:5px 0;font-size:14px}
+.cand .bar{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--magenta))}
+.cand.pick .t{color:var(--yellow)}
+.t{white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.heads div{display:flex;gap:2px;margin:4px 0;align-items:center}
+.heads i{display:inline-block;width:8px;height:16px;border-radius:2px}
+.heads span{color:var(--dim);font-size:12px;width:56px}
+.stat{display:flex;justify-content:space-between;color:var(--sub);font-size:13px;margin:3px 0}
+.stat b{color:var(--text);font-weight:500}
+canvas{width:100%;height:60px}
+.res{border-top:1px solid var(--line);padding:10px 0}
+.res .src{color:var(--cyan);font-size:13px}
+.scores{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:4px 0}
+.scores i{display:inline-block;height:6px;border-radius:3px;vertical-align:middle;margin-left:4px}
+mark{background:#5a2a8a;color:white;border-radius:3px;padding:0 2px}
+.hidden{display:none}
+.side>.panel{margin-bottom:16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ZEROLAB</div>
+  <span class="chip" id="you">connecting…</span>
+  <span class="chip" id="srv"></span>
+  <nav><button class="on" data-tab="brain">brain view</button><button data-tab="search">search</button>
+  <button onclick="window.open('/api/echo')">see my request</button></nav>
+</header>
+
+<main id="brain">
+  <div>
+    <div class="panel">
+      <div class="row">
+        <input type="text" id="prompt" value="Once upon a time" placeholder="start the story…">
+        <label class="chip">tokens <input type="number" id="n" value="80" min="1" max="300"></label>
+        <label class="chip">temp <input type="number" id="temp" value="0.8" step="0.1" min="0.1" max="2"></label>
+        <button class="go" id="go">Generate ▸</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="chip">layer <select id="layer"><option value="avg">all (avg)</option></select></label>
+        <label class="chip">head <select id="head"><option value="avg">all (avg)</option></select></label>
+        <span class="legend">attention <span class="ramp"></span> strong · click any token to inspect it</span>
+      </div>
+      <div id="out"></div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="panel"><h3>next-token candidates</h3><div id="cands"><span style="color:var(--dim)">generate something…</span></div>
+      <div class="stat" style="margin-top:10px"><span>certainty</span><b id="cert">–</b></div></div>
+    <div class="panel"><h3>attention heads</h3><div class="heads" id="heads"></div></div>
+    <div class="panel"><h3>network</h3>
+      <div class="stat"><span>tokens received</span><b id="ntok">0</b></div>
+      <div class="stat"><span>bytes over Wi-Fi</span><b id="nbytes">0</b></div>
+      <div class="stat"><span>avg time per token</span><b id="avgms">–</b></div>
+      <canvas id="lat" width="600" height="120"></canvas>
+      <div style="color:var(--dim);font-size:12px">each bar = time between tokens arriving (Pi compute + Wi-Fi)</div>
+    </div>
+  </div>
+</main>
+
+<main id="search" class="hidden" style="grid-template-columns:1fr">
+  <div class="panel">
+    <div class="row"><input type="text" id="q" placeholder="search by meaning, e.g. a scared bunny in the forest">
+      <select id="mode"><option>hybrid</option><option>vector</option><option>keyword</option></select>
+      <button class="go" id="sgo">Search ▸</button></div>
+    <div id="results"></div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const HEAT = [[26,20,50],[122,30,130],[200,50,112],[250,110,60],[255,190,60],[255,245,170]];
+function heat(t){t=Math.max(0,Math.min(1,t));const f=t*(HEAT.length-1),i=Math.min(Math.floor(f),HEAT.length-2),u=f-i;
+  const c=HEAT[i].map((v,k)=>Math.round(v+(HEAT[i+1][k]-v)*u));return `rgb(${c})`;}
+let toks=[], steps=[], lat=[], bytes=0, sel=-1, last=0;
+
+document.querySelectorAll('nav button[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  $('brain').classList.toggle('hidden',b.dataset.tab!=='brain');$('search').classList.toggle('hidden',b.dataset.tab!=='search');});
+
+fetch('/api/status').then(r=>r.json()).then(s=>{
+  $('you').innerHTML=`you <b>${s.you.ip}:${s.you.port}</b>`;
+  $('srv').innerHTML=`server <b>${s.server.host} ${s.server.ip}:${s.server.port}</b>`+(s.server.temp?` · ${s.server.temp.toFixed(0)}°C`:'');
+  if(s.model){for(let l=0;l<s.model.L;l++)$('layer').add(new Option('layer '+l,l));for(let h=0;h<s.model.H;h++)$('head').add(new Option('head '+h,h));}
+}).catch(()=>{$('you').textContent='status unavailable';});
+
+function vis(s){return s.replace(/\n/g,'⏎\n');}
+function render(){
+  const out=$('out');out.innerHTML='';
+  toks.forEach((t,i)=>{const sp=document.createElement('span');sp.textContent=vis(t.text);
+    if(t.prompt)sp.className='prompt';sp.onclick=()=>{if(t.step!=null){sel=t.step;paint();}};out.appendChild(sp);t.el=sp;});
+  paint();
+}
+function weights(st){
+  const L=$('layer').value,H=$('head').value,layers=L==='avg'?st.attn:[st.attn[+L]];
+  const n=st.attn[0][0].length,w=new Array(n).fill(0);let c=0;
+  layers.forEach(layer=>{(H==='avg'?layer:[layer[+H]]).forEach(h=>{h.forEach((v,j)=>w[j]+=v);c++;});});
+  return w.map(v=>v/c);
+}
+function paint(){
+  toks.forEach(t=>{t.el.style.background='';t.el.classList.remove('sel');});
+  const st=steps[sel];if(!st)return;
+  const w=weights(st),mx=Math.max(...w)||1;
+  w.forEach((v,j)=>{const t=toks[st.offset+j];if(t)t.el.style.background=heat(v/mx*0.95);});
+  const me=toks[st.offset+w.length];if(me)me.el.classList.add('sel');
+  $('cands').innerHTML=st.top.map(([s,p])=>`<div class="cand ${s===st.tok?'pick':''}"><span class="t">${s===st.tok?'▶ ':''}${JSON.stringify(s)}</span>
+    <div style="background:#0d0b1a;border-radius:6px"><div class="bar" style="width:${Math.max(2,p*100)}%"></div></div><span>${(p*100).toFixed(1)}%</span></div>`).join('');
+  $('cert').textContent=(st.p*100).toFixed(0)+'% on '+JSON.stringify(st.tok);
+  const L=$('layer').value==='avg'?0:+$('layer').value;
+  $('heads').innerHTML=st.attn[L].map((h,hi)=>{const m=Math.max(...h)||1;
+    return `<div><span>L${L} h${hi}</span>${h.slice(-28).map(v=>`<i style="background:${heat(v/m)}"></i>`).join('')}</div>`;}).join('');
+}
+$('layer').onchange=paint;$('head').onchange=paint;
+
+function drawLat(){
+  const c=$('lat'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+  const v=lat.slice(-60),mx=Math.max(...v,1),bw=c.width/60;
+  v.forEach((x,i)=>{const h=x/mx*(c.height-6);const gr=g.createLinearGradient(0,c.height,0,0);
+    gr.addColorStop(0,'#965fff');gr.addColorStop(1,'#00e0ff');g.fillStyle=gr;g.fillRect(i*bw+1,c.height-h,bw-2,h);});
+}
+
+$('go').onclick=()=>{
+  toks=[];steps=[];lat=[];bytes=0;sel=-1;render();$('go').disabled=true;
+  const url=`/api/generate?prompt=${encodeURIComponent($('prompt').value)}&n=${$('n').value}&temp=${$('temp').value}`;
+  const es=new EventSource(url);last=performance.now();
+  es.onmessage=e=>{
+    bytes+=e.data.length+8;const d=JSON.parse(e.data);
+    if(d.type==='prompt'){d.tokens.forEach(t=>toks.push({text:t,prompt:true}));render();return;}
+    const now=performance.now();lat.push(now-last);last=now;
+    d.step=steps.length;steps.push(d);toks.push({text:d.tok,step:d.step});sel=d.step;render();
+    $('ntok').textContent=steps.length;$('nbytes').textContent=bytes.toLocaleString();
+    $('avgms').textContent=(lat.reduce((a,b)=>a+b,0)/lat.length).toFixed(0)+' ms';drawLat();
+  };
+  es.addEventListener('done',()=>{es.close();$('go').disabled=false;});
+  es.onerror=()=>{es.close();$('go').disabled=false;};
+};
+$('prompt').onkeydown=e=>{if(e.key==='Enter')$('go').click();};
+
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+$('sgo').onclick=()=>{
+  const q=$('q').value;fetch(`/api/search?q=${encodeURIComponent(q)}&mode=${$('mode').value}`).then(r=>r.json()).then(d=>{
+    if(d.error){$('results').innerHTML=`<p style="color:var(--orange)">${d.error}</p>`;return;}
+    const words=q.toLowerCase().match(/[a-z0-9']+/g)||[];
+    $('results').innerHTML=`<p style="color:var(--dim)">${d.results.length} results in ${d.ms.toFixed(1)} ms</p>`+d.results.map((r,i)=>{
+      let t=esc(r.text);words.forEach(w=>{t=t.replace(new RegExp(`\\b(${w})\\b`,'gi'),'<mark>$1</mark>');});
+      return `<div class="res"><div class="src">#${i+1} · ${esc(r.where[0])} · chunk ${r.where[1]}</div>
+      <div class="scores"><span>vector ${r.vec.toFixed(2)}<i style="width:${Math.max(0,r.vec)*60}px;background:var(--cyan)"></i></span>
+      <span>keyword ${r.kw.toFixed(2)}<i style="width:${r.kw/d.kwmax*60}px;background:var(--magenta)"></i></span>
+      <span>fused ${r.fused.toFixed(4)}</span></div><div>${t}</div></div>`;}).join('');
+  });
+};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('sgo').click();};
+</script>
+</body>
+</html>

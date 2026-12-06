@@ -1,0 +1,31 @@
+name: Lesson or path idea
+description: Suggest a new learning path, chapter or experiment
+labels: [lesson-idea]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      placeholder: "Databases from scratch: B-trees, WAL, indexes"
+    validations:
+      required: true
+  - type: textarea
+    id: experiments
+    attributes:
+      label: What would learners build or run?
+      description: ZeroLab is experiments, not slides. What runs live, and what does the learner see?
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Fits ZeroLab
+      options:
+        - label: Works with only the Python standard library and NumPy
+        - label: Runs in seconds on a Raspberry Pi Zero 2 W (512 MB RAM)
+        - label: Any security content targets only the learner's own machine
+  - type: dropdown
+    id: help
+    attributes:
+      label: Do you want to build it?
+      options: ["Yes, I'll open a PR", "I'd like help", "Just an idea"]

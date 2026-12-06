@@ -1,0 +1,29 @@
+# Runs on every push and pull request, on GitHub's computers.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install numpy
+      - name: Lint (every file must compile)
+        run: python -m compileall -q lab.py tinylm.py wire.py chat.py tlm paths
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Gradient check
+        run: python lab.py gradcheck

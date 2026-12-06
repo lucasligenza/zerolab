@@ -1,0 +1,33 @@
+name: Bug report
+description: Something crashed, looks wrong, or doesn't work on your hardware
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Which path, chapter and step, what you pressed, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message or screenshot
+      render: text
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS
+      placeholder: "Pi Zero 2 W, Raspberry Pi OS 32-bit / Windows 11 / macOS 15"
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python and NumPy versions
+      placeholder: "python3 -c 'import sys, numpy; print(sys.version, numpy.__version__)'"
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal (and size)
+      placeholder: "Windows Terminal 120x35, over SSH + tmux"
