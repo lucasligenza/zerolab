@@ -55,7 +55,7 @@ Pull requests that break these rules will be closed.
 1. Fork, then create a branch: `git checkout -b path-compilers`.
 2. Make your change and run the tests and `gradcheck`.
 3. Try your path end to end in the app: every step, every experiment, then Esc mid-experiment.
-4. Open a pull request and fill in the template. CI runs on Python 3.9, 3.11 and 3.13.
+4. Open a pull request and fill in the template. CI runs on Python 3.10, 3.11 and 3.13.
 5. Add a test in `tests/` for any new engine or for logic a lesson depends on.
 
 Small PRs get reviewed fastest. By contributing you agree your work is released under the MIT License.

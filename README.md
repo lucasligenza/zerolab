@@ -98,7 +98,7 @@ paths/              YOUR lesson files (example_dice.py shows how)
 tlm/                the engines: bpe, w2v, search, gpt, server, dns, wire, ui
 tinylm.py           the original character-level model
 docs/WRITING_LESSONS.md   how to write a path
-tests/              unit tests (CI runs them on Python 3.9, 3.11 and 3.13)
+tests/              unit tests (CI runs them on Python 3.10, 3.11 and 3.13)
 models/             everything you train, plus your progress (progress.json)
 data/custom/        your own .txt files become new "focuses" (training text)
 data/notes/         your .md/.txt notes for the search lessons
