@@ -5,7 +5,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**Learn AI, networking, security, systems and DevOps from zero, in your terminal, on a $15 Raspberry Pi.**
+**Learn AI, machine learning, networking, security, systems and DevOps from zero, in your terminal, on a $15 Raspberry Pi.**
 Build a language model from scratch, write a web server by hand, crack your own password hashes, mine a
 blockchain, train an AI to play a game, and watch every step happen live, next to the real code that does it.
 
@@ -18,10 +18,10 @@ blockchain, train an AI to play a game, and watch every step happen live, next t
 ╚══════╝╚══════╝╚═╝  ╚═╝ ╚═════╝   ╚══════╝╚═╝  ╚═╝╚═════╝
 ```
 
-- **Nine learning paths, 143 steps.** Each step is a short lesson, live results computed on your machine,
+- **Ten learning paths, 159 steps.** Each step is a short lesson, live results computed on your machine,
   and the actual source code with the active lines lit up.
 - **Experiments, not slides.** Press Enter and it runs: a BPE merge, a TCP handshake, a dictionary attack,
-  a thermal stress test, proof-of-work mining, Q-learning.
+  a thermal stress test, proof-of-work mining, a random forest voting, Q-learning.
 - **Pure Python + NumPy.** No GPU, no cloud, no API keys. Made for a Raspberry Pi Zero 2 W (512 MB),
   and runs anywhere with Python 3.9+.
 - **Levels, XP, streaks and badges**, a certificate for each path you finish, and a share card for your progress.
@@ -32,6 +32,7 @@ blockchain, train an AI to play a game, and watch every step happen live, next t
 | | Path | What you build and run |
 |-|-|-|
 | ◉ | **AI from scratch** | A BPE tokenizer, word2vec, hybrid search (BM25 + vectors + rank fusion), a transformer with hand-written backprop (gradient-checked), a live attention "brain view", and a tiny RAG pipeline served to your browser |
+| ✺ | **Machine learning** | Every classic model family from scratch, trained live with its decision boundary drawn in your terminal: linear regression and learning rates, logistic regression, k-nearest neighbours, decision trees and forests, a neural network on two spirals, a naive Bayes spam filter you can type into, k-means and the elbow, and overfitting vs regularization |
 | ⇅ | **Networking** | Subnet math in binary, ARP, UDP vs TCP timing, TCP framing, throughput, latency, HTTP and DNS by hand (iterative resolution from the root servers, mDNS), TLS certificates, and a multi-user chat server |
 | ⚿ | **Cybersecurity** | The avalanche effect, cracking your *own* leaked hashes, salt, scrypt vs SHA-256, breaking Caesar and XOR, Diffie-Hellman, RSA and factoring small keys, auditing and port-scanning your own Pi, SQL injection, XSS and path traversal in a safe local lab, SSH keys and tunnels |
 | ▣ | **How computers work** | fork(), virtual memory and page faults, a CPU-cache sweep (watch L1 and L2 appear), threads vs processes and the GIL, thermal throttling under load, SD-card speed, inodes, and how GPUs think (SIMD, FLOPS, bandwidth) |
@@ -93,7 +94,7 @@ places to practise (OverTheWire, picoCTF, TryHackMe, Hack The Box, PortSwigger A
 lab.py              the app: home hub, workshop tools, profile
 tlm/learn.py        the learning engine: paths, chapters, steps, XP, badges
 tlm/journey.py      the AI from scratch path
-tlm/paths/          the other built-in paths (net, sec, sys, devops, ship, chain, game, vec)
+tlm/paths/          the other built-in paths (ml, net, sec, sys, devops, ship, chain, game, vec)
 paths/              YOUR lesson files (example_dice.py shows how)
 tlm/                the engines: bpe, w2v, search, gpt, server, dns, wire, ui
 tinylm.py           the original character-level model

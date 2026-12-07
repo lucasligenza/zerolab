@@ -613,23 +613,51 @@ LAB = [
 ]
 
 BANNER_W = len(BANNER[0]) + 2 + len(LAB[0])
+# Smaller logos for shorter terminals: three rows of double lines, then two rows of half blocks.
+MEDIUM = [
+    "╔═╗╔═╗╦═╗╔═╗  ╦  ╔═╗╔╗ ",
+    "╔═╝║╣ ╠╦╝║ ║  ║  ╠═╣╠╩╗",
+    "╚═╝╚═╝╩╚═╚═╝  ╩═╝╩ ╩╚═╝",
+]
+SMALL = [
+    "▀▀█ █▀▀ █▀█ █▀█  █   ▄▀█ █▄▄",
+    "█▄▄ ██▄ █▀▄ █▄█  █▄▄ █▀█ █▄█",
+]
+SMALL_W = len(SMALL[0])
 
 
-def big_banner(cv, x, y, phase, compact=False):
-    """Draws ZEROLAB with a moving gradient. 'Solid' blocks glow, shadow lines are dim."""
-    rows = [a + "  " + b for a, b in zip(BANNER, LAB)]
-    if compact:
-        rows = BANNER
+def big_banner(cv, x, y, phase, compact=False, reveal=1.0, glint=None, rows=None):
+    """Draws ZEROLAB with a moving gradient. 'Solid' blocks glow, shadow lines are dim.
+
+    reveal (0..1) writes the logo on from left to right behind a bright pen; glint is a time in seconds
+    that sweeps a diagonal shine across it every few seconds."""
+    rows = rows or (SMALL if compact else [a + "  " + b for a, b in zip(BANNER, LAB)])
+    compact = compact or rows is not None and len(rows) < 6
     width = len(rows[0])
+    pen = reveal * (width + 8) - 4                      # the pen's column (it starts and ends off the logo)
+    shine = None if glint is None else ((glint % 7.0) / 1.1) * (width + 12) - 6
     for r, line in enumerate(rows):
         for i, ch in enumerate(line):
             if ch == " ":
                 continue
+            ahead = i + r * 0.6 - pen                   # slanted, like a stroke
+            if ahead > 0:
+                continue                                 # not written yet
             t = ((i / width) * 0.9 + r * 0.03 + phase) % 1.0
             t = 1 - abs(1 - 2 * t)
             col = grad(NEON + [C["pink"]], t)
-            if ch == "█":
-                cv.put(x + i, y + r, ch, style(col))
-            else:
-                cv.put(x + i, y + r, ch, style(dimmed(col, 0.5)))
+            solid = compact or ch == "█"
+            if not solid:
+                col = dimmed(col, 0.5)
+            if ahead > -3 and reveal < 1:               # fresh ink: white-hot at the pen tip
+                col = lerp(col, (255, 255, 255), (ahead + 3) / 3)
+            if shine is not None and solid:
+                d = abs(i - r * 1.5 - shine)
+                if d < 3:
+                    col = lerp(col, (255, 255, 255), 0.7 * (1 - d / 3))
+            cv.put(x + i, y + r, ch, style(col, bold=solid))
+    if 0 < reveal < 1:                                   # the pen itself
+        px = x + int(pen)
+        if x <= px < x + width:
+            cv.put(px, y + len(rows) - 1, "▌", style((255, 255, 255), bold=True))
     return width

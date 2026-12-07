@@ -79,6 +79,7 @@ BADGES = {
     "streak-7": ("Habit", "learned 7 days in a row"),
     "chapter": ("Chapter one", "finished a whole chapter"),
     "ai": ("Model maker", "finished AI from scratch"),
+    "ml": ("Model zoo keeper", "finished Machine learning"),
     "net": ("Packet whisperer", "finished Networking"),
     "sec": ("White hat", "finished Cybersecurity"),
     "sys": ("Bare metal", "finished How computers work"),

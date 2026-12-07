@@ -5,7 +5,7 @@ import os
 from .. import data
 from ..learn import PATHS, load_plugins, register
 
-BUILTIN = ["ai", "net", "sec", "sys", "devops", "ship", "chain", "game", "vec"]
+BUILTIN = ["ai", "ml", "net", "sec", "sys", "devops", "ship", "chain", "game", "vec"]
 ERRORS = []
 
 

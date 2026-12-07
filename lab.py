@@ -52,7 +52,7 @@ TILES = [
     dict(id="focus", title="Focus", icon="◎", accent=C["pink"],
          desc="Choose the text every model learns from"),
 ]
-TAGLINE = "a hands-on lab for AI, networks, security & systems · running on your own hardware"
+TAGLINE = "hands-on AI, ML, networking, security, systems & DevOps · running on your own hardware"
 
 
 class Home(View):
@@ -89,17 +89,20 @@ class Home(View):
         rows = math.ceil(len(self.paths) / cols)
         card_h = 6 if h >= 36 else 5
         need = rows * (card_h + 1) + 9
-        big = h - need >= 9 and w >= 84
+        big = h - need >= 9 and w >= ui.BANNER_W + 4
+        reveal = min(1.0, t / 1.3)                       # the logo writes itself on when the lab opens
+        phase = round((t * 0.12) % 1.0 * 24) / 24
         yy = y
         if big:
-            phase = round((t * 0.12) % 1.0 * 24) / 24
-            ui.big_banner(cv, x + (w - ui.BANNER_W) // 2, yy + 1, phase)
+            ui.big_banner(cv, x + (w - ui.BANNER_W) // 2, yy + 1, phase, reveal=reveal, glint=t)
             yy += 8
         else:
-            grad_text(cv, x + (w - 13) // 2, yy + 1, "Z E R O L A B", ui.NEON + [C["pink"]],
-                      round(t * 0.1 % 1, 1))
-            yy += 2
-        n = min(len(TAGLINE), int(t * 45))
+            logo = ui.MEDIUM if h - need >= 3 else ui.SMALL
+            spare = h - need - (len(logo) - 2)
+            top = 1 if spare >= 1 else 0
+            ui.big_banner(cv, x + (w - len(logo[0])) // 2, yy + top, phase, reveal=reveal, glint=t, rows=logo)
+            yy += len(logo) + top + (1 if spare >= 2 else 0)
+        n = max(0, min(len(TAGLINE), int((t - 1.0) * 60)))    # types out once the logo is written
         tx = x + (w - len(TAGLINE)) // 2
         cv.put(tx, yy, TAGLINE[:n], S(C["sub"]))
         if n < len(TAGLINE) or (t * 2) % 2 < 1:

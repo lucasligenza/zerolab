@@ -72,5 +72,28 @@ class TestDevOps(unittest.TestCase):
         self.assertGreaterEqual(p[99], 99)
 
 
+
+class TestML(unittest.TestCase):
+    def test_models_learn(self):
+        import numpy as np
+        from tlm.paths import ml
+        x, y = ml.line_data()
+        w, b = -0.8, 0.6
+        for _ in range(200):
+            w, b, loss = ml.linreg_step(w, b, x, y, 0.15)
+        self.assertAlmostEqual(w, 0.7, delta=0.1)
+        Xtr, ytr, Xte, yte = ml.split(*ml.moons(400, 0.3, seed=5))
+        self.assertGreater(ml.acc(ml.tree_predict(ml.grow(Xtr, ytr, 3), Xte) > 0.5, yte), 0.75)
+        X, y = ml.spiral()
+        net = ml.MLP((2, 16, 16, 1))
+        for _ in range(800):
+            net.step(X, y)
+        self.assertGreater(ml.acc(net.prob(X) > 0.5, y), 0.9)
+        docs = ml.SPAM.split("\n") + ml.HAM.split("\n")
+        nb = ml.NaiveBayes(docs, np.array([1] * 15 + [0] * 15))
+        self.assertGreater(nb.p_spam("claim your free prize now"), 0.9)
+        self.assertLess(nb.p_spam("see you at lunch tomorrow"), 0.1)
+
+
 if __name__ == "__main__":
     unittest.main()
